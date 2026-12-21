@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEMPUR: Pilih Identiti // Dahlia 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #facc15;
+      --yellow-deep: #eab308;
+      --ink: #090b0f;
+      --panel: #12151d;
+      --panel-2: #191d28;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --line: rgba(250, 204, 21, 0.28);
+      --mx: 50%;
+      --my: 35%;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--ink);
+      color: var(--text);
+      font-family: 'Outfit', system-ui, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Hazard / Spotlight Poster Backdrop */
+    .backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at var(--mx) var(--my), rgba(250, 204, 21, 0.24), transparent 36%),
+        linear-gradient(135deg, #090b0f 0%, #11131a 52%, #1a1506 100%);
+    }
+    .tape-band {
+      position: fixed;
+      left: -12%;
+      right: -12%;
+      height: 44px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--yellow) 0px,
+        var(--yellow) 18px,
+        #090b0f 18px,
+        #090b0f 36px
+      );
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .tape-top { top: 6%; transform: rotate(-4deg); }
+    .tape-bot { bottom: 5%; transform: rotate(3.5deg); }
+
+    .kiosk {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 0.85rem;
+    }
+
+    /* Top Bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .group-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0.42rem 0.95rem;
+      border-radius: 8px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 24px rgba(250, 204, 21, 0.25);
+    }
+    .top-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      padding: 0.52rem 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--yellow); color: var(--yellow); }
+    .btn.yellow { background: var(--yellow); color: var(--ink); border-color: var(--yellow); }
+    .btn.yellow:hover { background: #fde047; color: var(--ink); }
+
+    /* Main Hero Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 1.1rem;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .hero-panel {
+      background: linear-gradient(165deg, rgba(250,204,21,0.12), rgba(18,21,29,0.94) 42%);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-panel::after {
+      content: "GEMPUR";
+      position: absolute;
+      right: -14px;
+      bottom: -24px;
+      font-family: 'Anton', sans-serif;
+      font-size: 6.2rem;
+      line-height: 1;
+      color: rgba(250, 204, 21, 0.06);
+      pointer-events: none;
+      letter-spacing: 0.06em;
+    }
+    .kicker {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+    .hero-panel h1 {
+      font-family: 'Anton', sans-serif;
+      font-size: clamp(2.4rem, 4.4vw, 3.8rem);
+      line-height: 0.98;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      margin-top: 0.25rem;
+    }
+    .hero-panel h1 span {
+      display: inline-block;
+      background: var(--yellow);
+      color: var(--ink);
+      padding: 0 0.35rem;
+      margin-top: 0.2rem;
+    }
+    .mission {
+      font-size: 1.02rem;
+      line-height: 1.48;
+      color: var(--text);
+      border-left: 4px solid var(--yellow);
+      padding-left: 0.85rem;
+      font-weight: 600;
+    }
+
+    .values-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.55rem;
+    }
+    .val-card {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .val-card:hover, .val-card.active {
+      border-color: var(--yellow);
+      transform: translateY(-2px);
+      background: rgba(250, 204, 21, 0.12);
+    }
+    .val-card strong {
+      display: block;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.86rem;
+      color: var(--yellow);
+      text-transform: uppercase;
+    }
+    .val-card span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Game Launchers */
+    .games-col {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 0.9rem;
+      min-height: 0;
+    }
+    .game-card {
+      position: relative;
+      background: var(--panel);
+      border: 2px solid rgba(255,255,255,0.12);
+      border-radius: 22px;
+      padding: 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      overflow: hidden;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--yellow);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.55), 0 0 0 1px rgba(250,204,21,0.45);
+    }
+    .game-top { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+    .badge {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(250,204,21,0.16);
+      color: var(--yellow);
+      border: 1px solid rgba(250,204,21,0.45);
+    }
+    .hotkey {
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 0.74rem;
+      color: var(--muted);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+    }
+    .game-card h2 {
+      font-family: 'Chakra Petch', sans-serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+      text-transform: uppercase;
+      margin-top: 0.35rem;
+    }
+    .game-card p { color: var(--muted); font-size: 0.9rem; max-width: 540px; }
+    .game-cta {
+      align-self: flex-start;
+      margin-top: 0.5rem;
+      background: var(--yellow);
+      color: var(--ink);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.55rem 1.15rem;
+      border-radius: 10px;
+    }
+
+    /* Footer Strip */
+    .footer-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      background: rgba(18,21,29,0.92);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 0.55rem 0.95rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .footer-strip strong { color: var(--yellow); }
+
+    /* Embedded Stage */
+    .stage-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: #07090d;
+      display: none;
+      flex-direction: column;
+    }
+    .stage-modal.open { display: flex; }
+    .stage-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.55rem 0.9rem;
+      background: #11151e;
+      border-bottom: 2px solid var(--yellow);
+    }
+    .stage-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--yellow);
+      font-size: 0.92rem;
+    }
+    #gameFrame { flex: 1; width: 100%; height: 100%; border: none; background: #07090f; }
+
+    /* Info / Team Modal */
+    .drawer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0,0,0,0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .drawer-modal.open { display: flex; }
+    .drawer-card {
+      width: 100%;
+      max-width: 560px;
+      background: var(--panel);
+      border: 2px solid var(--yellow);
+      border-radius: 20px;
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .drawer-card h3 {
+      font-family: 'Chakra Petch', sans-serif;
+      color: var(--yellow);
+      font-size: 1.25rem;
+      text-transform: uppercase;
+    }
+    .team-list { list-style: none; display: grid; gap: 0.38rem; font-size: 0.9rem; }
+    .team-list li {
+      background: var(--panel-2);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      border-left: 3px solid var(--yellow);
+    }
+
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .kiosk { height: auto; min-height: 100%; }
+      .main-grid { grid-template-columns: 1fr; }
+      .games-col { grid-template-rows: auto auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop"></div>
+  <div class="tape-band tape-top"></div>
+  <div class="tape-band tape-bot"></div>
+
+  <div class="kiosk">
+    <header class="topbar">
+      <div class="group-pill">Dahlia 1 · Kiosk Pameran</div>
+      <div class="top-btns">
+        <button class="btn" id="teamBtn" type="button">Kenali Kami</button>
+        <button class="btn yellow" id="fullscreenBtn" type="button">Skrin Penuh</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section class="hero-panel">
+        <div>
+          <div class="kicker">Kempen Integriti Sekolah</div>
+          <h1>GEMPUR: <span>Pilih Identiti</span></h1>
+        </div>
+
+        <p class="mission">
+          Pemerkasaan Kesedaran Murid terhadap Kesalahan Mencuri, Merompak, Memecah Masuk dan Menceroboh Kawasan Larangan.
+        </p>
+
+        <div class="values-grid" id="valuesGrid">
+          <button class="val-card active" type="button" data-note="Sentiasa bercakap benar dan tidak mengambil hak orang lain.">
+            <strong>Jujur</strong>
+            <span>Integriti bermula dari diri</span>
+          </button>
+          <button class="val-card" type="button" data-note="Menjaga kepercayaan serta harta benda yang dipertanggungjawabkan.">
+            <strong>Amanah</strong>
+            <span>Tanggungjawab bersama</span>
+          </button>
+          <button class="val-card" type="button" data-note="Peka terhadap keselamatan sekitar dan bertindak tepat.">
+            <strong>Prihatin</strong>
+            <span>Mata &amp; telinga komuniti</span>
+          </button>
+          <button class="val-card" type="button" data-note="Mematuhi peraturan sekolah dan bersedia menerima akibat.">
+            <strong>Bertanggungjawab</strong>
+            <span>Berani pilih yang benar</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="games-col">
+        <button class="game-card" type="button" data-game="shinobi">
+          <div>
+            <div class="game-top">
+              <span class="badge">Permainan 01 · Arena Duel</span>
+              <span class="hotkey">Kekunci [1]</span>
+            </div>
+            <h2>Shinobi Duel</h2>
+            <p>Pertarungan 1v1 / 2P di padang senja dengan sistem hati tahan lama, kombo khas watak, dan Ultimate berasaskan situasi integriti.</p>
+          </div>
+          <span class="game-cta">Lancarkan Shinobi Duel</span>
+        </button>
+
+        <button class="game-card" type="button" data-game="summit">
+          <div>
+            <div class="game-top">
+              <span class="badge">Permainan 02 · Obby Gunung</span>
+              <span class="hotkey">Kekunci [2]</span>
+            </div>
+            <h2>Gempur Summit</h2>
+            <p>Daki puncak bersama avatar kustom, elak jatuh tinggi, kutip item pemulihan HP, dan lepasi 5 stesen soalan isu semasa.</p>
+          </div>
+          <span class="game-cta">Lancarkan Gempur Summit</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="footer-strip">
+      <div><strong>Dahlia 1</strong> · Kawalan: Mouse, Keyboard, Controller &amp; Phone</div>
+      <div id="valueNote">Jujur: Sentiasa bercakap benar dan tidak mengambil hak orang lain.</div>
+    </footer>
+  </div>
+
+  <!-- Embedded Game Player -->
+  <div class="stage-modal" id="stageModal">
+    <div class="stage-bar">
+      <div class="stage-title" id="stageTitle">GEMPUR // ARENA</div>
+      <div class="top-btns">
+        <button class="btn" id="reloadGameBtn" type="button">Muat Semula</button>
+        <button class="btn yellow" id="closeStageBtn" type="button">Kembali ke Hub [ESC]</button>
+      </div>
+    </div>
+    <iframe id="gameFrame" allow="gamepad; fullscreen"></iframe>
+  </div>
+
+  <!-- Kenali Kami Modal -->
+  <div class="drawer-modal" id="teamModal">
+    <div class="drawer-card">
+      <h3>Kenali Kami — Dahlia 1</h3>
+      <p style="font-size:0.9rem;color:var(--muted);">
+        Pemerkasaan Kesedaran Murid terhadap Kesalahan Mencuri, Merompak, Memecah Masuk dan Menceroboh Kawasan Larangan.
+      </p>
+      <ul class="team-list">
+        <li>Ellyana Anak Chonam</li>
+        <li>Nik Nur Izzati Auni Binti Che Ibrahim</li>
+        <li>Nor Azlina Nazirah Binti Mohd Suhaimi</li>
+        <li>Nur Aidawanie Binti Marzuki</li>
+        <li>Stewart Anak Langgan</li>
+        <li>Uzma Uthailah Binti Sarepi</li>
+      </ul>
+      <button class="btn yellow" id="closeTeamBtn" type="button" style="align-self:flex-end;">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    // Tukar URL di bawah kepada pautan GitHub Pages sebenar repositori anda
+    const GAME_URLS = {
+      shinobi: './shinobi-duel/',
+      summit: './gempur-summit/'
+    };
+
+    const GAME_LABELS = {
+      shinobi: 'GEMPUR: PILIH IDENTITI // SHINOBI DUEL (DAHLIA 1)',
+      summit: 'GEMPUR: PILIH IDENTITI // GEMPUR SUMMIT (DAHLIA 1)'
+    };
+
+    // Interactive spotlight tracking
+    window.addEventListener('pointermove', e => {
+      const mx = (e.clientX / window.innerWidth) * 100;
+      const my = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty('--mx', mx.toFixed(1) + '%');
+      document.documentElement.style.setProperty('--my', my.toFixed(1) + '%');
+    });
+
+    // Interactive 4 Values highlight
+    const valueNote = document.getElementById('valueNote');
+    document.querySelectorAll('.val-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.val-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+        const title = card.querySelector('strong').textContent;
+        valueNote.innerHTML = `<strong>${title}:</strong> ${card.dataset.note}`;
+      });
+    });
+
+    const stageModal = document.getElementById('stageModal');
+    const gameFrame = document.getElementById('gameFrame');
+    const stageTitle = document.getElementById('stageTitle');
+    let activeGame = null;
+
+    function launchGame(key) {
+      if (!GAME_URLS[key]) return;
+      activeGame = key;
+      stageTitle.textContent = GAME_LABELS[key];
+      gameFrame.src = GAME_URLS[key];
+      stageModal.classList.add('open');
+    }
+
+    function closeGame() {
+      stageModal.classList.remove('open');
+      gameFrame.src = 'about:blank';
+      activeGame = null;
+    }
+
+    document.querySelectorAll('.game-card').forEach(card => {
+      card.addEventListener('click', () => launchGame(card.dataset.game));
+    });
+    document.getElementById('reloadGameBtn').addEventListener('click', () => {
+      if (activeGame) gameFrame.src = GAME_URLS[activeGame];
+    });
+    document.getElementById('closeStageBtn').addEventListener('click', closeGame);
+
+    const teamModal = document.getElementById('teamModal');
+    document.getElementById('teamBtn').addEventListener('click', () => teamModal.classList.add('open'));
+    document.getElementById('closeTeamBtn').addEventListener('click', () => teamModal.classList.remove('open'));
+    teamModal.addEventListener('click', e => {
+      if (e.target === teamModal) teamModal.classList.remove('open');
+    });
+
+    document.getElementById('fullscreenBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === '1' && !stageModal.classList.contains('open')) launchGame('shinobi');
+      if (e.key === '2' && !stageModal.classList.contains('open')) launchGame('summit');
+      if (e.key === 'Escape') {
+        if (teamModal.classList.contains('open')) teamModal.classList.remove('open');
+        else if (stageModal.classList.contains('open')) closeGame();
+      }
+    });
+  </script>
+</body>
+</html>
